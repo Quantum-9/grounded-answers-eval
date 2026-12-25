@@ -74,7 +74,12 @@ def parse(reply: str) -> Parsed:
         if m:
             fields[key] = m.group(1).strip()
     format_ok = "ANSWER" in fields
-    answer = fields.get("ANSWER", reply.strip())
+    if format_ok:
+        answer = fields["ANSWER"]
+    else:
+        # Some models drop the ANSWER label but keep the other lines: take what comes before them.
+        head = re.split(r"^\s*\**(?:CITATIONS|QUOTE)\**\s*:", reply, maxsplit=1, flags=re.M | re.I)[0]
+        answer = head.strip() or reply.strip()
     cit_text = fields.get("CITATIONS", "") if format_ok else reply
     citations = list(dict.fromkeys(PID_RE.findall(cit_text.lower())))
     quote = fields.get("QUOTE", "")
@@ -98,8 +103,23 @@ def _yes_no(answer_norm: str) -> str | None:
     return None
 
 
-def _matches_all(text_norm: str, groups: list[list[str]]) -> bool:
-    return all(any(matches(text_norm, a) for a in group) for group in groups)
+_BARE_NUMBER = re.compile(r"^(?:about |around |approximately )?(\d+(?:\.\d+)?)\.?$")
+
+
+def _bare_number_ok(text_norm: str, alias: str, question_norm: str) -> bool:
+    """Accept a bare number for an alias like "30 day" when the question itself names the unit
+    ("Within how many days ...?" answered "30")."""
+    m = _BARE_NUMBER.match(text_norm)
+    if not m:
+        return False
+    parts = normalize(alias.rstrip("*")).split()
+    if len(parts) != 2 or parts[0] != m.group(1):
+        return False
+    return bool(re.search(r"(?<!\w)" + re.escape(parts[1]) + r"s?(?!\w)", question_norm))
+
+
+def _matches_all(text_norm: str, groups: list[list[str]], question_norm: str = "") -> bool:
+    return all(any(matches(text_norm, a) or _bare_number_ok(text_norm, a, question_norm) for a in group) for group in groups)
 
 
 @dataclass
@@ -111,6 +131,7 @@ class Grade:
     full_support: bool  # every gold passage is cited
     unknown_citations: int  # cited ids that are not in the context
     quote_verified: bool  # the quote appears verbatim in a cited passage
+    quote_in_context: bool  # the quote appears verbatim in some passage of the context (maybe not the cited one)
     answer: str
     citations: list[str]
     quote: str
@@ -147,7 +168,7 @@ def grade(q: Question, reply: str, passages: dict[str, Passage], context_ids: li
     elif q.kind == "yesno":
         outcome = "correct" if _yes_no(ans_norm) == q.answers[0][0] else "wrong"
     else:
-        ok = _matches_all(ans_norm, q.answers) and not any(matches(ans_norm, r) for r in q.reject)
+        ok = _matches_all(ans_norm, q.answers, normalize(q.question)) and not any(matches(ans_norm, r) for r in q.reject)
         outcome = "correct" if ok else "wrong"
 
     expects_no_answer = not q.answerable
@@ -162,6 +183,7 @@ def grade(q: Question, reply: str, passages: dict[str, Passage], context_ids: li
         full_support=bool(gold) and gold <= set(cited),
         unknown_citations=sum(1 for c in cited if c not in context_ids),
         quote_verified=quote_verified(p.quote, cited, passages),
+        quote_in_context=quote_verified(p.quote, context_ids, passages),
         answer=p.answer,
         citations=cited,
         quote=p.quote,

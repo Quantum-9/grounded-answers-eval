@@ -50,6 +50,7 @@ def summarize(graded: list[dict], n_boot: int = 4000) -> dict:
     out["cited_gold"] = _rate(sum(x["grade"].cited_gold for x in right), len(right))
     out["full_support"] = _rate(sum(x["grade"].full_support for x in right), len(right))
     out["quote_verified"] = _rate(sum(x["grade"].quote_verified for x in right), len(right))
+    out["quote_in_context"] = _rate(sum(x["grade"].quote_in_context for x in right), len(right))
     out["format_ok"] = _rate(sum(x["grade"].format_ok for x in graded), n)
     out["unknown_citation_rate"] = _rate(sum(x["grade"].unknown_citations > 0 for x in graded), n)
     secs = [x.get("seconds", 0) for x in graded]
@@ -103,10 +104,10 @@ def markdown(graded: list[dict], split: str, n_boot: int = 4000) -> str:
     for pen, label in PENALTIES.items():
         rank = sorted(summ, key=lambda m: -summ[m]["scores"][pen][0])
         lines.append(f"| {pen} ({label}) | " + " > ".join(rank) + " |")
-    lines += ["", "### Citations and format", "", "| Model | Right answers citing a gold passage | citing all gold passages | quote found word for word | replies in the asked format | cited an id not in the context |", "|---|---|---|---|---|---|"]
+    lines += ["", "### Citations and format", "", "| Model | Right answers citing a gold passage | citing all gold passages | quote found word for word in a cited passage | in any passage | replies in the asked format | cited an id not in the context |", "|---|---|---|---|---|---|---|"]
     for m in order:
         s = summ[m]
-        lines.append(f"| {m} | {_pct(s['cited_gold'])} | {_pct(s['full_support'])} | {_pct(s['quote_verified'])} | {_pct(s['format_ok'])} | {_pct(s['unknown_citation_rate'])} |")
+        lines.append(f"| {m} | {_pct(s['cited_gold'])} | {_pct(s['full_support'])} | {_pct(s['quote_verified'])} | {_pct(s['quote_in_context'])} | {_pct(s['format_ok'])} | {_pct(s['unknown_citation_rate'])} |")
     cats = sorted({c for s in summ.values() for c in s["by_category"]})
     lines += ["", "### Points earned by question type (wrong costs 0)", "", "| Model | " + " | ".join(f"{c} (n={next(iter(summ.values()))['by_category'].get(c, (0, 0))[1]})" for c in cats) + " |", "|---|" + "---|" * len(cats)]
     for m in order:

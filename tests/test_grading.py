@@ -113,3 +113,22 @@ def test_parse_is_forgiving_about_markdown_and_missing_format():
     assert p.format_ok and p.answer == "$3.99" and p.citations == ["plus-plans#plus-basic"] and p.quote == ""
     p = grading.parse("It is $3.99 (plus-plans#plus-basic).")
     assert not p.format_ok and p.citations == ["plus-plans#plus-basic"]
+
+
+def test_bare_number_when_the_question_names_the_unit():
+    days = Question("t4", "test", "single", "text", "Within how many days of purchase is a refund given?", [["30 day", "thirty day"]], [], ["plus-plans#cancelling-and-refunds"], [], "plus-plans")
+    assert outcome(days, "30") == "correct"
+    assert outcome(days, "31") == "wrong"
+    price = Question("t5", "test", "single", "text", "How long is the warranty?", [["2 year"]], [], ["warranty-2026#coverage-period"], [], "warranty-2026")
+    assert outcome(price, "2") == "wrong"  # the question does not name the unit
+
+
+def test_missing_answer_label_takes_the_first_lines():
+    p = grading.parse("CR2477\nCITATIONS: [thermo-specs#sensors]\nQUOTE: None")
+    assert not p.format_ok and p.answer == "CR2477" and p.citations == ["thermo-specs#sensors"] and p.quote == ""
+
+
+def test_quote_from_the_wrong_passage_is_flagged():
+    quote = "It costs $3.99 a month or $39 a year in the US"
+    g = grading.grade(q(), reply("$3.99", cites="plus-plans#plus-premium", quote=quote), P, ["plus-plans#plus-basic", "plus-plans#plus-premium"])
+    assert not g.quote_verified and g.quote_in_context
