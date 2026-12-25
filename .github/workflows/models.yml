@@ -1,7 +1,7 @@
 name: models
 
 # Runs free local models with Ollama on GitHub's runners. Started by hand.
-# Replies are pushed to the results-raw branch; nothing on main changes.
+# Each model's replies are pushed to the results-raw branch as soon as it finishes; nothing on main changes.
 
 on:
   workflow_dispatch:
@@ -31,6 +31,8 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -57,36 +59,23 @@ jobs:
           SPLIT: ${{ inputs.split }}
         run: |
           safe=$(echo "$MODEL" | tr ':/' '__')
-          grounded-eval run --backend ollama --model "$MODEL" --split "$SPLIT" --out "out/$safe.jsonl"
           echo "SAFE=$safe" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@v4
+          grounded-eval run --backend ollama --model "$MODEL" --split "$SPLIT" --out "out/$safe.jsonl"
+      - name: Push this model's replies to the results-raw branch
         if: always()
-        with:
-          name: replies-${{ env.SAFE }}
-          path: out/
-          if-no-files-found: ignore
-
-  collect:
-    needs: run
-    if: always()
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: art
-          pattern: replies-*
-          merge-multiple: true
-      - name: Push replies to the results-raw branch
         env:
           SPLIT: ${{ inputs.split }}
           RUN: ${{ github.run_id }}
         run: |
+          [ -f "out/$SAFE.jsonl" ] || exit 0
+          cp "out/$SAFE.jsonl" /tmp/replies.jsonl
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin results-raw || true
-          if git rev-parse --verify origin/results-raw >/dev/null 2>&1; then git checkout -b results-raw origin/results-raw; else git checkout --orphan results-raw && git rm -rqf .; fi
-          mkdir -p "runs/$RUN-$SPLIT" && cp art/*.jsonl "runs/$RUN-$SPLIT/" 2>/dev/null || true
-          git add runs && git commit -m "Model replies, run $RUN ($SPLIT split)" && git push origin results-raw
+          for attempt in 1 2 3 4 5 6; do
+            git fetch origin results-raw && git checkout -B results-raw origin/results-raw || { git checkout --orphan results-raw; git rm -rqf .; }
+            mkdir -p "runs/$RUN-$SPLIT" && cp /tmp/replies.jsonl "runs/$RUN-$SPLIT/$SAFE.jsonl"
+            git add runs && git commit -qm "Replies from $SAFE, run $RUN ($SPLIT split)"
+            git push origin results-raw && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
