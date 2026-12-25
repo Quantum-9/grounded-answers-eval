@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Questions agree with the documents and the split rule
+        run: grounded-eval validate
+      - name: Baselines (no model needed)
+        run: |
+          for b in baseline-oracle baseline-abstain baseline-first-sentence; do
+            grounded-eval run --backend "$b" --split all --out baselines.jsonl
+          done
+          grounded-eval report baselines.jsonl --split all --boot 500
+      - name: Saved model replies regrade to the committed results
+        if: hashFiles('results/test/*.jsonl') != ''
+        run: |
+          grounded-eval report results/test/*.jsonl --split test > regraded.md
+          diff <(sed '/^$/d' results/RESULTS.md) <(sed '/^$/d' regraded.md)

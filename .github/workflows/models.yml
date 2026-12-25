@@ -1,0 +1,92 @@
+name: models
+
+# Runs free local models with Ollama on GitHub's runners. Started by hand.
+# Replies are pushed to the results-raw branch; nothing on main changes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Ollama model tags, comma-separated"
+        default: "qwen3:4b,qwen3:1.7b,llama3.2:3b,gemma3:4b,phi4-mini"
+      split:
+        description: "dev or test"
+        default: "dev"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      models: ${{ steps.m.outputs.models }}
+    steps:
+      - id: m
+        env:
+          MODELS: ${{ inputs.models }}
+        run: echo "models=$(python3 -c 'import json,os; print(json.dumps([m.strip() for m in os.environ["MODELS"].split(",") if m.strip()]))')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.plan.outputs.models) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Install Ollama and pull the model
+        env:
+          MODEL: ${{ matrix.model }}
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (curl -s http://127.0.0.1:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)) || true
+          for i in $(seq 1 30); do curl -s http://127.0.0.1:11434/api/version && break; sleep 2; done
+          ollama pull "$MODEL"
+          ollama --version
+          nproc; free -g
+      - name: Ask every question
+        env:
+          MODEL: ${{ matrix.model }}
+          SPLIT: ${{ inputs.split }}
+        run: |
+          safe=$(echo "$MODEL" | tr ':/' '__')
+          grounded-eval run --backend ollama --model "$MODEL" --split "$SPLIT" --out "out/$safe.jsonl"
+          echo "SAFE=$safe" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replies-${{ env.SAFE }}
+          path: out/
+          if-no-files-found: ignore
+
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+          pattern: replies-*
+          merge-multiple: true
+      - name: Push replies to the results-raw branch
+        env:
+          SPLIT: ${{ inputs.split }}
+          RUN: ${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin results-raw || true
+          if git rev-parse --verify origin/results-raw >/dev/null 2>&1; then git checkout -b results-raw origin/results-raw; else git checkout --orphan results-raw && git rm -rqf .; fi
+          mkdir -p "runs/$RUN-$SPLIT" && cp art/*.jsonl "runs/$RUN-$SPLIT/" 2>/dev/null || true
+          git add runs && git commit -m "Model replies, run $RUN ($SPLIT split)" && git push origin results-raw
