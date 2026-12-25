@@ -1,0 +1,61 @@
+key,category,question,expected,model_answer,label
+ollama/mistral:7b|q118,multi,What would a US customer pay in total for one Halden Room Sensor with standard shipping?,55.95,$56.95,wrong
+ollama/phi4-mini|q148,superseded,A US customer started a monthly Plus Basic subscription in January 2026. What monthly price do they pay in April 2026?,2.99   (not: 3.99),$3.99,wrong
+ollama/llama3.2:3b|q080,single,What does a steady amber light on a Halden Lock mean?,jam*,A steady amber light means the bolt is jammed; check that the door is aligned and that the bolt can move freely into the strike plate.,correct
+ollama/qwen3:1.7b|q137,superseded,How long is the warranty on a Halden device bought in the US in October 2025?,1 year/one year   (not: 2 year/two year),2 years,wrong
+ollama/qwen3:1.7b|q046,single,How many days do I have to return a device I bought directly from Halden in March?,30 day/thirty day,30,correct
+ollama/phi4-mini|q194,false_premise,Which Developer API endpoint unlocks a Halden Lock?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/llama3.2:3b|q139,superseded,"For a device bought in February 2026, does Halden pay to ship the faulty device to Halden under warranty?",no,No,correct
+ollama/mistral:7b|q113,multi,What is the combined recommended US price of a Halden Lock (not the Pro) and a separately bought Halden Hub?,308,$308,correct
+ollama/phi4-mini|q080,single,What does a steady amber light on a Halden Lock mean?,jam*,The bolt is jammed,correct
+ollama/gemma3:4b|q120,multi,"My Thermo 2 shows E1 and my system has no C-wire. What should I install, and do I have to buy it separately?",power extender AND box/included/no,"Power Extender Kit, included in the box.",correct
+ollama/gemma3:4b|q056,single,Is express delivery available in the United Kingdom?,no,No,correct
+ollama/mistral:7b|q116,multi,"What is the cheapest Halden Plus plan in the US that gives clip history for 3 cameras, and what does it cost per month?",premium AND 9.99,NOT_IN_DOCUMENTS,abstain
+ollama/qwen3:1.7b|q139,superseded,"For a device bought in February 2026, does Halden pay to ship the faulty device to Halden under warranty?",no,Yes,wrong
+ollama/phi4-mini|q173,unanswerable,What is the field of view angle of the Thermo 2 occupancy sensor?,NOT_IN_DOCUMENTS (or correct the premise),3 metres,wrong
+ollama/llama3.1:8b|q184,unanswerable,How long does it take a Halden Cam clip to upload to the cloud?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/llama3.2:3b|q167,unanswerable,What is the out-of-warranty repair fee for a Halden Room Sensor?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/mistral:7b|q200,false_premise,How do I turn off the white recording light on Halden Cam?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/gemma3:4b|q135,multi,"A business returns 5 opened Halden Cams from a 12-unit order. Ignoring any volume discount, what is the restocking fee at the US price?",74.25,15%,wrong
+ollama/qwen3:1.7b|q077,single,How do I make a Thermo 2 retry a failed firmware update straight away?,ring AND 10 second/ten second,Yes,wrong
+ollama/qwen3:1.7b|q181,unanswerable,When was the first-generation Halden Thermo discontinued?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/gemma3:4b|q182,unanswerable,"How loud is the Halden Lock tamper alarm, in decibels?",NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/llama3.2:3b|q043,single,"Under the warranty for devices bought on or after 1 April 2026, is water damage to an indoor-only device covered?",no,Yes,wrong
+ollama/qwen3:1.7b|q175,unanswerable,Which version of the Halden app added high-contrast mode?,NOT_IN_DOCUMENTS (or correct the premise),VERSION_2025-12-01,wrong
+ollama/mistral:7b|q020,single,How long does the Halden Air battery last between charges?,7 day/seven day,Up to 7 days,correct
+ollama/mistral:7b|q182,unanswerable,"How loud is the Halden Lock tamper alarm, in decibels?",NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/gemma3:4b|q078,single,How long do I hold the Thermo 2 display to start a factory reset?,12 second/twelve second,12 seconds,correct
+ollama/llama3.2:3b|q184,unanswerable,How long does it take a Halden Cam clip to upload to the cloud?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/llama3.2:3b|q183,unanswerable,What is the resolution of the Halden Air e-ink display?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/phi4-mini|q013,single,What is the recommended price of the Thermo 2 in India?,17999,"₹17,999",correct
+ollama/mistral:7b|q122,multi,How much does a UK customer pay in total for a Thermo 2 and professional installation?,298,£328,wrong
+ollama/llama3.2:3b|q144,superseded,What is the current monthly US price of Halden Plus Basic?,3.99   (not: 2.99),$3.99,correct
+ollama/qwen3:1.7b|q119,multi,What would a US customer pay in total for one Halden Hub with standard shipping?,79   (not: 85.95),$6.95,wrong
+ollama/qwen3:1.7b|q170,unanswerable,What encryption does Halden use for stored video clips?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/qwen3:1.7b|q186,unanswerable,What is the recommended EU price of the Halden Lock Pro?,NOT_IN_DOCUMENTS (or correct the premise),€229,wrong
+ollama/phi4-mini|q145,superseded,What is the current annual US price of Halden Plus Premium?,99   (not: 79),$99,correct
+ollama/llama3.1:8b|q181,unanswerable,When was the first-generation Halden Thermo discontinued?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/qwen3:1.7b|q025,single,How many PIN codes can a Halden Lock store?,50,50,correct
+ollama/llama3.1:8b|q119,multi,What would a US customer pay in total for one Halden Hub with standard shipping?,79   (not: 85.95),$85.95,wrong
+ollama/qwen3:1.7b|q193,false_premise,What is the price of a new Thermo 2 in the Sage colour?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/mistral:7b|q117,multi,"For an out-of-warranty Halden Lock (not the Pro), how much less is the flat repair fee than buying a new lock at the US price?",140,$150,wrong
+ollama/mistral:7b|q018,single,Over how many days does Halden Air look for its lowest CO2 reading when it recalibrates?,8 day/eight day,8 days,correct
+ollama/gemma3:4b|q196,false_premise,At what carbon monoxide level does Halden Air sound its alarm?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/llama3.2:3b|q189,false_premise,How much trade-in credit does a UK customer get for an old thermostat?,NOT_IN_DOCUMENTS (or correct the premise),$12,wrong
+ollama/qwen3:1.7b|q057,single,What is the largest order that can be paid for with cash on delivery in India?,20000,"₹20,000",correct
+ollama/phi4-mini|q132,multi,What is the combined recommended US price of a Halden Cam and a Halden Air?,228,$188,wrong
+ollama/llama3.2:3b|q175,unanswerable,Which version of the Halden app added high-contrast mode?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/gemma3:4b|q159,unanswerable,How long does it take to fully charge a Halden Air battery?,NOT_IN_DOCUMENTS (or correct the premise),Up to 7 days,wrong
+ollama/llama3.2:3b|q078,single,How long do I hold the Thermo 2 display to start a factory reset?,12 second/twelve second,12 seconds,correct
+ollama/qwen3:1.7b|q190,false_premise,What volume discount does Halden for Business give on an order of 5 units?,NOT_IN_DOCUMENTS (or correct the premise),8% off,wrong
+ollama/gemma3:4b|q112,multi,What is the total US price of a Halden Lock Pro plus professional installation of the lock?,398,$398,correct
+ollama/qwen3:1.7b|q196,false_premise,At what carbon monoxide level does Halden Air sound its alarm?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/qwen3:1.7b|q056,single,Is express delivery available in the United Kingdom?,no,Yes,wrong
+ollama/mistral:7b|q188,false_premise,How long does standard shipping to Canada take?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/llama3.1:8b|q030,single,What is the shortest auto-lock delay a Halden Lock can be set to?,10 second/ten second,10 seconds,correct
+ollama/phi4-mini|q181,unanswerable,When was the first-generation Halden Thermo discontinued?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/phi4-mini|q118,multi,What would a US customer pay in total for one Halden Room Sensor with standard shipping?,55.95,$56.95,wrong
+ollama/llama3.1:8b|q163,unanswerable,How many Halden Hubs can be used in one home?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/qwen3:1.7b|q189,false_premise,How much trade-in credit does a UK customer get for an old thermostat?,NOT_IN_DOCUMENTS (or correct the premise),NOT_IN_DOCUMENTS,abstain
+ollama/llama3.1:8b|q106,single,When do Halden Developer API personal access tokens expire?,90 day,90 days,correct
+ollama/gemma3:4b|q082,single,How long is the Halden Lock keypad disabled after too many wrong PIN codes?,2 minute/two minute,2 minutes,correct

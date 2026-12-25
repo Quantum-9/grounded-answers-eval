@@ -1,0 +1,10 @@
+Labelled replies: 60
+Grader agrees with the label: 60/60 = 100% (95% Wilson interval 94% to 100%)
+Cohen's kappa: 1.00
+
+Confusion (rows: label, columns: grader):
+label \ grader | correct | abstain | wrong
+correct | 20 | 0 | 0
+abstain | 0 | 20 | 0
+wrong | 0 | 0 | 20
+

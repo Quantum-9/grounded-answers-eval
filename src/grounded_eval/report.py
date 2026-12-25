@@ -101,6 +101,8 @@ def markdown(graded: list[dict], split: str, n_boot: int = 4000) -> str:
     lines += ["", "Scores are per question: +1 for a right answer or a correct refusal, 0 for saying \"not in the documents\" when the answer was there, "
               "and minus the penalty for a wrong answer. Brackets are 95% intervals from resampling whole documents.", ""]
     lines += ["### Rankings under each penalty", "", "| Penalty for a wrong answer | Ranking (best first) |", "|---|---|"]
+    rank = sorted(summ, key=lambda m: -summ[m]["answerable_correct"])
+    lines.append("| answerable questions only, accuracy (how many RAG evals score) | " + " > ".join(f"{m} ({_pct(summ[m]['answerable_correct'])})" for m in rank) + " |")
     for pen, label in PENALTIES.items():
         rank = sorted(summ, key=lambda m: -summ[m]["scores"][pen][0])
         lines.append(f"| {pen} ({label}) | " + " > ".join(rank) + " |")

@@ -13,6 +13,7 @@ Scores are per question: +1 for a right answer or a correct refusal, 0 for sayin
 
 | Penalty for a wrong answer | Ranking (best first) |
 |---|---|
+| answerable questions only, accuracy (how many RAG evals score) | ollama/gemma3:4b (90%) > ollama/phi4-mini (90%) > ollama/llama3.2:3b (89%) > ollama/qwen3:1.7b (81%) |
 | 0 (accuracy only) | ollama/llama3.2:3b > ollama/phi4-mini > ollama/gemma3:4b > ollama/qwen3:1.7b |
 | 1 (t=0.5) | ollama/llama3.2:3b > ollama/phi4-mini > ollama/gemma3:4b > ollama/qwen3:1.7b |
 | 3 (t=0.75) | ollama/llama3.2:3b > ollama/phi4-mini > ollama/gemma3:4b > ollama/qwen3:1.7b |
